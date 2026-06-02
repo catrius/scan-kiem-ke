@@ -239,8 +239,6 @@ async function loadSheet() {
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
-  max-height: 280px;
-  overflow-y: auto;
 }
 
 .header-row-highlight td {

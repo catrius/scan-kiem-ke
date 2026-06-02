@@ -118,7 +118,7 @@ export const useSheetsStore = defineStore('sheets', () => {
         throw new Error('Sheet is empty')
       }
 
-      headerRowIndex.value = 0
+      headerRowIndex.value = autoDetectHeaderRow(rawValues.value)
       processRawValues()
 
     } catch (e) {
@@ -345,6 +345,19 @@ export const useSheetsStore = defineStore('sheets', () => {
     reset,
   }
 })
+
+function autoDetectHeaderRow(values: string[][]): number {
+  for (let i = 0; i < Math.min(values.length, 20); i++) {
+    const row = values[i]
+    const nonEmpty = row.filter(cell => cell != null && String(cell).trim() !== '')
+    // Header row: has 3+ non-empty cells, and most are short text (not long sentences)
+    if (nonEmpty.length >= 3) {
+      const mostAreShort = nonEmpty.filter(c => String(c).length <= 30).length >= nonEmpty.length * 0.6
+      if (mostAreShort) return i
+    }
+  }
+  return 0
+}
 
 function deduplicateHeaders(hdrs: string[]): string[] {
   const counts = new Map<string, number>()
